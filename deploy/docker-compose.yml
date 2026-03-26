@@ -1,59 +1,57 @@
-# Fortress Bridge - Docker Compose Configuration
-# Deploys: Bridge API + Caddy Reverse Proxy
+# SHAMAN - Docker Compose Configuration
+# Spirit Bridge: HTTP API → SSH Gateway
 
 version: '3.8'
 
 services:
-  fortress-bridge:
+  shaman:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    container_name: fortress-bridge
+    container_name: shaman
     restart: unless-stopped
     
     # Environment variables (override in .env file)
     environment:
       # Required
-      - BRIDGE_API_KEY=${BRIDGE_API_KEY}
+      - SHAMAN_API_KEY=${SHAMAN_API_KEY}
       
       # Server config
-      - BRIDGE_PORT=${BRIDGE_PORT:-8080}
-      - BRIDGE_READ_TIMEOUT=${BRIDGE_READ_TIMEOUT:-30s}
-      - BRIDGE_WRITE_TIMEOUT=${BRIDGE_WRITE_TIMEOUT:-120s}
+      - SHAMAN_PORT=${SHAMAN_PORT:-8080}
+      - SHAMAN_READ_TIMEOUT=${SHAMAN_READ_TIMEOUT:-30s}
+      - SHAMAN_WRITE_TIMEOUT=${SHAMAN_WRITE_TIMEOUT:-120s}
       
-      # SSH config via Tailscale
-      - BRIDGE_SSH_HOST=${BRIDGE_SSH_HOST:-resembool}
-      - BRIDGE_SSH_USER=${BRIDGE_SSH_USER:-hadyan}
-      - BRIDGE_SSH_TIMEOUT=${BRIDGE_SSH_TIMEOUT:-30s}
-      - BRIDGE_MAX_SESSIONS=${BRIDGE_MAX_SESSIONS:-10}
+      # SSH config
+      - SHAMAN_SSH_HOST=${SHAMAN_SSH_HOST:-localhost}
+      - SHAMAN_SSH_USER=${SHAMAN_SSH_USER:-user}
+      - SHAMAN_SSH_TIMEOUT=${SHAMAN_SSH_TIMEOUT:-30s}
+      - SHAMAN_MAX_SESSIONS=${SHAMAN_MAX_SESSIONS:-10}
       
       # Security modes: full-trust, whitelist, sandbox
-      - BRIDGE_SECURITY_MODE=${BRIDGE_SECURITY_MODE:-whitelist}
+      - SHAMAN_SECURITY_MODE=${SHAMAN_SECURITY_MODE:-whitelist}
       
       # Rate limiting
-      - BRIDGE_RATE_LIMIT_REQUESTS=${BRIDGE_RATE_LIMIT_REQUESTS:-100}
-      - BRIDGE_RATE_LIMIT_WINDOW=${BRIDGE_RATE_LIMIT_WINDOW:-1m}
+      - SHAMAN_RATE_LIMIT_REQUESTS=${SHAMAN_RATE_LIMIT_REQUESTS:-100}
+      - SHAMAN_RATE_LIMIT_WINDOW=${SHAMAN_RATE_LIMIT_WINDOW:-1m}
       
       # Allowed/Blocked commands (comma-separated)
-      - BRIDGE_ALLOWED_COMMANDS=${BRIDGE_ALLOWED_COMMANDS}
-      - BRIDGE_BLOCKED_COMMANDS=${BRIDGE_BLOCKED_COMMANDS}
+      - SHAMAN_ALLOWED_COMMANDS=${SHAMAN_ALLOWED_COMMANDS}
+      - SHAMAN_BLOCKED_COMMANDS=${SHAMAN_BLOCKED_COMMANDS}
       
       # Go runtime
       - GOMAXPROCS=${GOMAXPROCS:-2}
       - GOGC=${GOGC:-100}
     
-    # Expose port to Caddy (not to host directly)
+    # Expose port to reverse proxy (not to host directly)
     expose:
       - "8080"
     
     # Mount host directories
     volumes:
-      # Mount tailscale socket for SSH access
-      - /var/run/tailscale:/var/run/tailscale:ro
-      # Mount tailscale binaries (alternative to installing in container)
-      - /usr/bin/tailscale:/usr/local/bin/tailscale:ro
+      # SSH socket or key access
+      - ${SSH_KEY_PATH:-~/.shaman}:${SSH_KEY_PATH:/root/.shaman}:ro
       # Logs
-      - bridge-logs:/app/logs
+      - shaman-logs:/app/logs
     
     # Security options
     security_opt:
@@ -61,7 +59,7 @@ services:
     
     # Network
     networks:
-      - bridge-network
+      - shaman-network
     
     # Health check
     healthcheck:
@@ -71,16 +69,15 @@ services:
       retries: 3
       start_period: 10s
 
-  # Caddy reverse proxy (auto HTTPS)
+  # Caddy reverse proxy (auto HTTPS) - optional
   caddy:
     image: caddy:2.7-alpine
-    container_name: fortress-caddy
+    container_name: shaman-caddy
     restart: unless-stopped
     
     # Environment
     environment:
-      # For ACME (Let's Encrypt)
-      - CADDY_EMAIL=${CADDY_EMAIL:-admin@dekirulab.dev}
+      - CADDY_EMAIL=${CADDY_EMAIL:-admin@example.com}
     
     # Port mappings
     ports:
@@ -98,7 +95,7 @@ services:
     
     # Network
     networks:
-      - bridge-network
+      - shaman-network
     
     # Security
     cap_drop:
@@ -107,10 +104,10 @@ services:
       - NET_BIND_SERVICE
     
     depends_on:
-      - fortress-bridge
+      - shaman
 
 networks:
-  bridge-network:
+  shaman-network:
     driver: bridge
 
 volumes:
@@ -118,5 +115,5 @@ volumes:
     driver: local
   caddy-config:
     driver: local
-  bridge-logs:
+  shaman-logs:
     driver: local

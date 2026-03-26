@@ -1,4 +1,4 @@
-module github.com/hadyandev/fortress-bridge
+module github.com/hadyandev/shaman
 
 go 1.22
 

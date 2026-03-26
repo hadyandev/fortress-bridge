@@ -1,4 +1,4 @@
-// Fortress Bridge - HTTP API Gateway to Tailscale SSH
+// shaman Bridge - HTTP API Gateway to Tailscale SSH
 // Main entry point
 package main
 
@@ -12,14 +12,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/hadyandev/fortress-bridge/pkg/api"
-	"github.com/hadyandev/fortress-bridge/pkg/config"
-	"github.com/hadyandev/fortress-bridge/pkg/ssh"
+	"github.com/hadyandev/shaman/pkg/api"
+	"github.com/hadyandev/shaman/pkg/config"
+	"github.com/hadyandev/shaman/pkg/ssh"
 )
 
 const (
 	Version = "1.0.0"
-	AppName = "fortress-bridge"
+	AppName = "shaman"
 )
 
 func main() {
@@ -78,7 +78,7 @@ func main() {
 	}()
 
 	slog.Info("server started", "port", cfg.Server.Port, "target", cfg.SSH.Host)
-	fmt.Printf("🚀 Fortress Bridge v%s started on :%s\n", Version, cfg.Server.Port)
+	fmt.Printf("🚀 shaman Bridge v%s started on :%s\n", Version, cfg.Server.Port)
 	fmt.Printf("🔗 Bridging to: tailscale ssh %s@%s\n", cfg.SSH.User, cfg.SSH.Host)
 
 	// Wait for interrupt signal

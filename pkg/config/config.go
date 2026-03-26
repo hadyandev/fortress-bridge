@@ -1,4 +1,4 @@
-// Configuration management for Fortress Bridge
+// Configuration management for shaman Bridge
 package config
 
 import (
@@ -45,26 +45,26 @@ type RateLimitConfig struct {
 func Load() (*Config, error) {
 	cfg := &Config{
 		Server: ServerConfig{
-			Port:            getEnv("BRIDGE_PORT", "8080"),
-			ReadTimeout:     getDuration("BRIDGE_READ_TIMEOUT", 30*time.Second),
-			WriteTimeout:    getDuration("BRIDGE_WRITE_TIMEOUT", 120*time.Second),
-			ShutdownTimeout: getDuration("BRIDGE_SHUTDOWN_TIMEOUT", 30*time.Second),
+			Port:            getEnv("SHAMAN_PORT", "8080"),
+			ReadTimeout:     getDuration("SHAMAN_READ_TIMEOUT", 30*time.Second),
+			WriteTimeout:    getDuration("SHAMAN_WRITE_TIMEOUT", 120*time.Second),
+			ShutdownTimeout: getDuration("SHAMAN_SHUTDOWN_TIMEOUT", 30*time.Second),
 		},
 		SSH: SSHConfig{
-			Host:        getEnv("BRIDGE_SSH_HOST", "resembool"),
-			User:        getEnv("BRIDGE_SSH_USER", "hadyan"),
-			Timeout:     getDuration("BRIDGE_SSH_TIMEOUT", 30*time.Second),
-			MaxSessions: getInt("BRIDGE_MAX_SESSIONS", 10),
+			Host:        getEnv("SHAMAN_SSH_HOST", "resembool"),
+			User:        getEnv("SHAMAN_SSH_USER", "hadyan"),
+			Timeout:     getDuration("SHAMAN_SSH_TIMEOUT", 30*time.Second),
+			MaxSessions: getInt("SHAMAN_MAX_SESSIONS", 10),
 		},
 		Security: SecurityConfig{
-			Mode:            getEnv("BRIDGE_SECURITY_MODE", "whitelist"),
-			APIKey:          getEnvRequired("BRIDGE_API_KEY"),
-			AllowedCommands: getStringSlice("BRIDGE_ALLOWED_COMMANDS", "ls,pwd,whoami,cat,head,tail,ps,df,du,find,grep,sed,awk,curl,wget,git,make,docker,docker-compose,systemctl,journalctl,neofetch,htop,btm,nvim,vim,nano,which,whereis,uname,uname-a,uptime,date,cal,echo,printf"),
-			BlockedCommands: getStringSlice("BRIDGE_BLOCKED_COMMANDS", "rm -rf /,dd if=/dev/zero,>:/dev/sda,mkfs,fdisk,parted,shutdown,reboot,halt,poweroff,init 0,killall -9"),
+			Mode:            getEnv("SHAMAN_SECURITY_MODE", "whitelist"),
+			APIKey:          getEnvRequired("SHAMAN_API_KEY"),
+			AllowedCommands: getStringSlice("SHAMAN_ALLOWED_COMMANDS", "ls,pwd,whoami,cat,head,tail,ps,df,du,find,grep,sed,awk,curl,wget,git,make,docker,docker-compose,systemctl,journalctl,neofetch,htop,btm,nvim,vim,nano,which,whereis,uname,uname-a,uptime,date,cal,echo,printf"),
+			BlockedCommands: getStringSlice("SHAMAN_BLOCKED_COMMANDS", "rm -rf /,dd if=/dev/zero,>:/dev/sda,mkfs,fdisk,parted,shutdown,reboot,halt,poweroff,init 0,killall -9"),
 		},
 		RateLimit: RateLimitConfig{
-			Requests: getInt("BRIDGE_RATE_LIMIT_REQUESTS", 100),
-			Window:   getDuration("BRIDGE_RATE_LIMIT_WINDOW", time.Minute),
+			Requests: getInt("SHAMAN_RATE_LIMIT_REQUESTS", 100),
+			Window:   getDuration("SHAMAN_RATE_LIMIT_WINDOW", time.Minute),
 		},
 	}
 
@@ -77,16 +77,16 @@ func Load() (*Config, error) {
 
 func (c *Config) Validate() error {
 	if c.Security.APIKey == "" {
-		return fmt.Errorf("BRIDGE_API_KEY is required")
+		return fmt.Errorf("SHAMAN_API_KEY is required")
 	}
 	if len(c.Security.APIKey) < 32 {
-		return fmt.Errorf("BRIDGE_API_KEY must be at least 32 characters")
+		return fmt.Errorf("SHAMAN_API_KEY must be at least 32 characters")
 	}
 	if c.SSH.Host == "" {
-		return fmt.Errorf("BRIDGE_SSH_HOST is required")
+		return fmt.Errorf("SHAMAN_SSH_HOST is required")
 	}
 	if c.SSH.User == "" {
-		return fmt.Errorf("BRIDGE_SSH_USER is required")
+		return fmt.Errorf("SHAMAN_SSH_USER is required")
 	}
 	
 	validModes := map[string]bool{
@@ -95,7 +95,7 @@ func (c *Config) Validate() error {
 		"sandbox":    true,
 	}
 	if !validModes[c.Security.Mode] {
-		return fmt.Errorf("invalid BRIDGE_SECURITY_MODE: %s (valid: full-trust, whitelist, sandbox)", c.Security.Mode)
+		return fmt.Errorf("invalid SHAMAN_SECURITY_MODE: %s (valid: full-trust, whitelist, sandbox)", c.Security.Mode)
 	}
 	
 	return nil
