@@ -40,7 +40,7 @@ Fortress Bridge creates a secure HTTP API gateway that allows [Zo Computer](http
 
 ```bash
 # SSH to your Fortress VPS
-ssh root@fortress.dekirulab.dev
+ssh root@<your-fortress-domain>
 
 # Clone and setup
 git clone https://github.com/hadyandev/fortress-bridge.git
@@ -101,7 +101,7 @@ cd deploy && docker-compose up --build -d
 Add to your `/etc/caddy/Caddyfile`:
 
 ```caddy
-fortress.dekirulab.dev {
+<your-fortress-domain> {
     reverse_proxy localhost:8080
     header {
         -Server
@@ -135,7 +135,7 @@ make update     # Pull latest and redeploy
 ### Execute Command
 
 ```bash
-curl -X POST https://fortress.dekirulab.dev/v1/execute \
+curl -X POST https://<your-fortress-domain>/v1/execute \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-api-key-here" \
   -d '{
@@ -157,7 +157,7 @@ Response:
 ### Health Check
 
 ```bash
-curl https://fortress.dekirulab.dev/health
+curl https://<your-fortress-domain>/health
 ```
 
 ## 🔐 Security Modes
