@@ -1,0 +1,122 @@
+# Fortress Bridge - Docker Compose Configuration
+# Deploys: Bridge API + Caddy Reverse Proxy
+
+version: '3.8'
+
+services:
+  fortress-bridge:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: fortress-bridge
+    restart: unless-stopped
+    
+    # Environment variables (override in .env file)
+    environment:
+      # Required
+      - BRIDGE_API_KEY=${BRIDGE_API_KEY}
+      
+      # Server config
+      - BRIDGE_PORT=${BRIDGE_PORT:-8080}
+      - BRIDGE_READ_TIMEOUT=${BRIDGE_READ_TIMEOUT:-30s}
+      - BRIDGE_WRITE_TIMEOUT=${BRIDGE_WRITE_TIMEOUT:-120s}
+      
+      # SSH config via Tailscale
+      - BRIDGE_SSH_HOST=${BRIDGE_SSH_HOST:-resembool}
+      - BRIDGE_SSH_USER=${BRIDGE_SSH_USER:-hadyan}
+      - BRIDGE_SSH_TIMEOUT=${BRIDGE_SSH_TIMEOUT:-30s}
+      - BRIDGE_MAX_SESSIONS=${BRIDGE_MAX_SESSIONS:-10}
+      
+      # Security modes: full-trust, whitelist, sandbox
+      - BRIDGE_SECURITY_MODE=${BRIDGE_SECURITY_MODE:-whitelist}
+      
+      # Rate limiting
+      - BRIDGE_RATE_LIMIT_REQUESTS=${BRIDGE_RATE_LIMIT_REQUESTS:-100}
+      - BRIDGE_RATE_LIMIT_WINDOW=${BRIDGE_RATE_LIMIT_WINDOW:-1m}
+      
+      # Allowed/Blocked commands (comma-separated)
+      - BRIDGE_ALLOWED_COMMANDS=${BRIDGE_ALLOWED_COMMANDS}
+      - BRIDGE_BLOCKED_COMMANDS=${BRIDGE_BLOCKED_COMMANDS}
+      
+      # Go runtime
+      - GOMAXPROCS=${GOMAXPROCS:-2}
+      - GOGC=${GOGC:-100}
+    
+    # Expose port to Caddy (not to host directly)
+    expose:
+      - "8080"
+    
+    # Mount host directories
+    volumes:
+      # Mount tailscale socket for SSH access
+      - /var/run/tailscale:/var/run/tailscale:ro
+      # Mount tailscale binaries (alternative to installing in container)
+      - /usr/bin/tailscale:/usr/local/bin/tailscale:ro
+      # Logs
+      - bridge-logs:/app/logs
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    
+    # Network
+    networks:
+      - bridge-network
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Caddy reverse proxy (auto HTTPS)
+  caddy:
+    image: caddy:2.7-alpine
+    container_name: fortress-caddy
+    restart: unless-stopped
+    
+    # Environment
+    environment:
+      # For ACME (Let's Encrypt)
+      - CADDY_EMAIL=${CADDY_EMAIL:-admin@dekirulab.dev}
+    
+    # Port mappings
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # For HTTP/3
+    
+    # Volumes
+    volumes:
+      # Caddyfile configuration
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Caddy data (certificates, etc.)
+      - caddy-data:/data
+      - caddy-config:/config
+    
+    # Network
+    networks:
+      - bridge-network
+    
+    # Security
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    
+    depends_on:
+      - fortress-bridge
+
+networks:
+  bridge-network:
+    driver: bridge
+
+volumes:
+  caddy-data:
+    driver: local
+  caddy-config:
+    driver: local
+  bridge-logs:
+    driver: local
