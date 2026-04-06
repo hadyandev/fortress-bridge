@@ -1,4 +1,4 @@
-module github.com/hadyandev/shaman
+module github.com/hadyandev/geass
 
 go 1.22
 

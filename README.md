@@ -1,6 +1,6 @@
-# 🧙‍♂️ SHAMAN
+# 🎭 GEASS
 
-> *"Bridge the realms. Command the spirits."*
+> *"The power to command, the duty to execute."*
 
 [![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go)](https://golang.org)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://docker.com)
@@ -8,39 +8,38 @@
 
 ---
 
-## ⚡ The Spirit Bridge
+## ⚡ The Absolute Command
 
-**SHAMAN** is a secure HTTP API gateway that bridges the gap between cloud intelligence and physical machines. Like a medium who communes with spirits, SHAMAN allows any HTTP client to invoke commands on remote servers via SSH — without direct SSH access.
+**GEASS** is a secure HTTP API gateway that grants the power to issue commands that must be executed. Like the Geass power that compels absolute obedience, GEASS allows any HTTP client to invoke commands on remote servers via SSH — without direct SSH access.
 
 ### Core Concept
 
-> *"Shamans possess the innate ability to commune with spirits, effectively bridging the gap between the physical realm and the spirit world."*
-> — Shaman King
+> *"Those who have the power to command, bear the duty to execute."*
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                     INVOCATION LAYER                            │
 │  ┌──────────────┐     HTTPS      ┌──────────────┐            │
-│  │   Client     │ ═════════════════→│   SHAMAN     │            │
+│  │   Client     │ ═════════════════→│   GEASS      │            │
 │  │  (Any HTTP)  │   API Key + HMAC │   Gateway    │            │
 │  └──────────────┘                  └──────┬───────┘            │
 └───────────────────────────────────────────┼───────────────────┘
                                               │
-                                              ▼ MANIFESTATION
+                                              ▼ EXECUTION
 ┌─────────────────────────────────────────────────────────────────┐
-│                    SPIRIT BINDING                               │
+│                    COMMAND LAYER                                  │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
-│  │  Oracle     │  │  Command    │  │   Spirit Relay (SSH)    │ │
+│  │  Auth       │  │  Command    │  │   SSH Relay             │ │
 │  │  Gate       │→ │  Filtering  │→ │   Generic SSH client    │ │
-│  │  (Auth)     │  │  (Safety)   │  │   (any SSH target)      │ │
+│  │  (API Key)  │  │  (Safety)   │  │   (any SSH target)      │ │
 │  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
                                               │
                                               ▼ MATERIALIZATION
 ┌─────────────────────────────────────────────────────────────────┐
-│                    PHYSICAL REALM                                 │
+│                    TARGET MACHINES                              │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │            Target Server (SSH Enabled)                  │   │
+│  │            Server (SSH Enabled)                         │   │
 │  │            — Your laptop, VPS, IoT device, etc.        │   │
 │  └─────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
@@ -50,7 +49,7 @@
 
 ## 🎯 Use Cases
 
-- **AI Agents** — Allow Zo Computer or other AI assistants to execute commands on your machines
+- **AI Agents** — Allow Zo Computer or other AI assistants to execute commands on your machines with absolute authority
 - **CI/CD Pipelines** — Trigger remote deployments via HTTP webhooks
 - **IoT Management** — Control edge devices through a secure gateway
 - **Remote Management** — Execute commands without exposing SSH directly to the internet
@@ -83,8 +82,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/hadyandev/shaman.git
-cd shaman
+git clone https://github.com/hadyandev/geass.git
+cd geass
 
 # Configure environment
 cp deploy/.env.example deploy/.env
@@ -102,12 +101,12 @@ make deploy
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `SHAMAN_API_KEY` | ✅ | — | API authentication key (min 32 chars) |
-| `SHAMAN_HMAC_SECRET` | ✅ | — | HMAC signing secret |
-| `SHAMAN_PORT` | ❌ | 8080 | HTTP server port |
-| `SHAMAN_SSH_HOST` | ✅ | — | SSH target hostname |
-| `SHAMAN_SSH_USER` | ✅ | — | SSH username |
-| `SHAMAN_SECURITY_MODE` | ❌ | whitelist | `whitelist`, `sandbox`, or `full-trust` |
+| `GEASS_API_KEY` | ✅ | — | API authentication key (min 32 chars) |
+| `GEASS_HMAC_SECRET` | ✅ | — | HMAC signing secret |
+| `GEASS_PORT` | ❌ | 8080 | HTTP server port |
+| `GEASS_SSH_HOST` | ✅ | — | SSH target hostname |
+| `GEASS_SSH_USER` | ✅ | — | SSH username |
+| `GEASS_SECURITY_MODE` | ❌ | whitelist | `whitelist`, `sandbox`, or `full-trust` |
 
 ### Security Modes
 
@@ -154,9 +153,9 @@ curl https://<your-domain>/health
 ```bash
 make help       # Show all available commands
 make build      # Build Docker image
-make start      # Start SHAMAN (background)
-make stop       # Stop SHAMAN
-make restart    # Restart SHAMAN
+make start      # Start GEASS (background)
+make stop       # Stop GEASS
+make restart    # Restart GEASS
 make deploy     # Full deployment
 make logs       # View logs
 make status     # Check status
@@ -172,7 +171,7 @@ make update     # Pull and redeploy
 ```
 Request Flow:
 ┌─────────┐    HTTPS     ┌─────────┐    SSH     ┌─────────┐
-│ Client  │ ═══════════════→│ SHAMAN  │ ═══════════→│ Target  │
+│ Client  │ ═══════════════→│ GEASS   │ ═══════════→│ Target  │
 └─────────┘   + API Key   └─────────┘  Command   └─────────┘
               + HMAC      (Rate Limit)  Execution
                           (Filtering)
@@ -189,7 +188,7 @@ make logs
 
 ### SSH connection fails
 ```bash
-# Test SSH manually from SHAMAN host
+# Test SSH manually from GEASS host
 ssh <user>@<target-host>
 
 # Check SSH key setup
@@ -210,7 +209,7 @@ MIT License — See [LICENSE](LICENSE)
 ## 🙏 Credits
 
 Built with ❤️ by [hadyan](https://github.com/hadyandev)  
-Inspired by Shaman King — *"The ability to bridge worlds lies within us all."*
+Inspired by Code Geass — *"The only ones who should kill are those prepared to be killed."*
 
 ---
 

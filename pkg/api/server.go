@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hadyandev/shaman/pkg/security"
-	"github.com/hadyandev/shaman/pkg/ssh"
+	"github.com/hadyandev/geass/pkg/security"
+	"github.com/hadyandev/geass/pkg/ssh"
 )
 
 type ServerConfig struct {
@@ -74,7 +74,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	// Default handler
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.writeJSON(w, http.StatusOK, map[string]interface{}{
-			"service": "shaman",
+			"service": "geass",
 			"version": "1.0.0",
 			"endpoints": []string{
 				"POST /v1/execute",

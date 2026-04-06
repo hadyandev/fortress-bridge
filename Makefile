@@ -1,15 +1,15 @@
-# Fortress Bridge Makefile
+# GEASS Makefile
 # One-command deployment and management
 
 .PHONY: help build run test clean deploy logs status stop
 
 # Default variables
-APP_NAME := fortress-bridge
+APP_NAME := geass
 DOCKER_COMPOSE := cd deploy && docker-compose
 
 help: ## Show this help message
-	@echo "🏰 Fortress Bridge - Available Commands"
-	@echo "=========================================="
+	@echo "🎭 GEASS - Available Commands"
+	@echo "================================"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
@@ -17,20 +17,20 @@ build: ## Build Docker image
 	@echo "🐳 Building $(APP_NAME)..."
 	$(DOCKER_COMPOSE) build
 
-run: ## Run the bridge (foreground)
+run: ## Run GEASS (foreground)
 	@echo "🚀 Starting $(APP_NAME) in foreground..."
 	$(DOCKER_COMPOSE) up
 
-start: ## Start the bridge (background)
+start: ## Start GEASS (background)
 	@echo "🚀 Starting $(APP_NAME) in background..."
 	$(DOCKER_COMPOSE) up -d
-	@echo "✅ Bridge is running! Check status with: make status"
+	@echo "✅ GEASS is running! Check status with: make status"
 
-stop: ## Stop the bridge
+stop: ## Stop GEASS
 	@echo "🛑 Stopping $(APP_NAME)..."
 	$(DOCKER_COMPOSE) down
 
-restart: ## Restart the bridge
+restart: ## Restart GEASS
 	@echo "🔄 Restarting $(APP_NAME)..."
 	$(DOCKER_COMPOSE) restart
 
@@ -54,7 +54,7 @@ clean: ## Stop and remove all containers, volumes
 	$(DOCKER_COMPOSE) down -v --remove-orphans
 	@echo "✅ Cleanup complete"
 
-test: ## Test SSH connection to Resembool
+test: ## Test SSH connection
 	@echo "🔍 Testing SSH connection..."
 	$(DOCKER_COMPOSE) exec $(APP_NAME) /app/scripts/test-ssh.sh
 

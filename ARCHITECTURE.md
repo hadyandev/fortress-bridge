@@ -1,88 +1,68 @@
-# 🏗️ SHAMAN Architecture
+# 🏗️ GEASS Architecture
 
-> *"Bridge the realms. Command the spirits."*
+> *"The power to command, the duty to execute."*
 
-## Concept
-
-**SHAMAN** is a secure HTTP-to-SSH gateway that allows any HTTP client to execute commands on remote machines. Like a shaman who communes with spirits, SHAMAN bridges the gap between cloud consciousness and physical machines.
+**GEASS** is a secure HTTP-to-SSH gateway that allows any HTTP client to execute commands on remote machines. Like the Geass power that compels obedience, GEASS bridges the gap between cloud intelligence and physical machines.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                     INVOCATION LAYER                            │
-│  ┌──────────────┐     HTTPS      ┌──────────────┐               │
-│  │   Client     │ ═════════════════→│   SHAMAN     │               │
-│  │  (Any HTTP)  │   API Key + HMAC │   Gateway    │               │
-│  └──────────────┘                  └──────┬───────┘               │
-└───────────────────────────────────────────┼──────────────────────┘
-                                              │
-                                              ▼ SPIRIT BINDING
-┌─────────────────────────────────────────────────────────────────┐
-│                    GATEWAY CORE                                 │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
-│  │  Oracle     │  │  Command    │  │   Spirit Relay (SSH)    │ │
-│  │  Gate       │  │  Filtering  │  │   Generic SSH client  │ │
-│  │  (Auth/Rate │  │  (Safety)   │  │   (any SSH target)    │ │
-│  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────┘
+│  ┌──────────────┐     HTTPS      ┌──────────────┐            │
+│  │   Client     │ ═════════════════→│   GEASS      │            │
+│  │  (Any HTTP)  │   API Key + HMAC │   Gateway    │            │
+│  └──────────────┘                  └──────┬───────┘            │
+└───────────────────────────────────────────┼───────────────────┘
                                               │
                                               ▼ MANIFESTATION
 ┌─────────────────────────────────────────────────────────────────┐
-│                    PHYSICAL REALM                               │
-│  ┌─────────────────────────────────────────────────────────┐    │
-│  │            Target Server (SSH Enabled)                 │    │
-│  │         — VPS, Laptop, IoT, Edge Device, etc.        │    │
-│  └─────────────────────────────────────────────────────────┘    │
+│                    COMMAND BINDING                                │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │  Auth       │  │  Command    │  │   SSH Relay             │ │
+│  │  Gate       │→ │  Filtering  │→ │   Generic SSH client    │ │
+│  │  (API Key)  │  │  (Safety)   │  │   (any SSH target)      │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+                                              │
+                                              ▼ EXECUTION
+┌─────────────────────────────────────────────────────────────────┐
+│                    TARGET MACHINES                              │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │            Server (SSH Enabled)                         │   │
+│  │            — Your laptop, VPS, IoT device, etc.        │   │
+│  └─────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## Core Components
+---
 
-### 1. HTTP API Layer
-- RESTful API for command invocation
-- API Key + HMAC authentication
-- Rate limiting per client
-- Request validation
+## Flow
 
-### 2. Security & Governance
-- **Mode: whitelist** — Only approved commands execute
-- **Mode: sandbox** — Dangerous commands blocked
-- **Mode: full-trust** — Maximum flexibility (use caution)
-- Command timeout enforcement
-- Audit trail (future)
-
-### 3. SSH Engine
-- Generic SSH client connection
-- Support for key-based auth
-- Connection pooling
-- Session management
+```
+Request Flow:
+┌─────────┐    HTTPS     ┌─────────┐    SSH     ┌─────────┐
+│ Client  │ ═══════════════→│ GEASS   │ ═══════════→│ Target  │
+└─────────┘   + API Key   └─────────┘  Command   └─────────┘
+              + HMAC      (Rate Limit)  Execution
+                          (Filtering)
+```
 
 ## Use Cases
 
-| Use Case | Description |
-|----------|-------------|
-| 🤖 AI Agents | Allow AI assistants to execute commands safely |
-| 🔄 CI/CD | Webhook-triggered deployments |
-| 🏠 Home IoT | Control home devices via HTTP |
-| 💻 Remote Dev | Manage development machines remotely |
-| 📊 Edge Computing | Control edge servers from central hub |
+1. Remote command execution from serverless functions
+2. CI/CD deployment hooks without exposing SSH keys
+3. Home automation trigger (HTTP request → server command)
+4. Remote development environment control
+5. Secure bridge for AI agents to execute system commands
 
-## Security Flow
+## Security Layers
 
-```
-HTTP Request → [Auth Check] → [Rate Limit] → [Command Filter] → [SSH Execute] → Response
-                │                │               │                │
-                ▼                ▼               ▼                ▼
-           API Key +         Request         Whitelist/      Run on target
-           HMAC Sign         Throttling       Sandbox        Return output
-```
+- API Key authentication
+- HMAC request signing
+- Rate limiting per client
+- Command whitelist/blacklist
+- Execution timeout control
+- Audit logging (future)
 
-## Philosophy
+---
 
-> *"A shaman acts as a medium between the physical and spiritual realms."
-> — SHAMAN King influence
-
-The gateway sits between:
-- **Spirit World** (Cloud, HTTP, ephemeral)
-- **Physical Realm** (Machines, SSH, tangible)
-
-Acting as a trusted mediator with proper rituals (authentication) and protections (safety filters).
+> — Code Geass influence: *"Those with power, fear not. Those without, obey."*

@@ -1,42 +1,42 @@
-# SHAMAN - Docker Compose Configuration
+# GEASS - Docker Compose Configuration
 # Spirit Bridge: HTTP API → SSH Gateway
 
 version: '3.8'
 
 services:
-  shaman:
+  geass:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    container_name: shaman
+    container_name: geass
     restart: unless-stopped
     
     # Environment variables (override in .env file)
     environment:
       # Required
-      - SHAMAN_API_KEY=${SHAMAN_API_KEY}
+      - GEASS_API_KEY=${GEASS_API_KEY}
       
       # Server config
-      - SHAMAN_PORT=${SHAMAN_PORT:-8080}
-      - SHAMAN_READ_TIMEOUT=${SHAMAN_READ_TIMEOUT:-30s}
-      - SHAMAN_WRITE_TIMEOUT=${SHAMAN_WRITE_TIMEOUT:-120s}
+      - GEASS_PORT=${GEASS_PORT:-8080}
+      - GEASS_READ_TIMEOUT=${GEASS_READ_TIMEOUT:-30s}
+      - GEASS_WRITE_TIMEOUT=${GEASS_WRITE_TIMEOUT:-120s}
       
       # SSH config
-      - SHAMAN_SSH_HOST=${SHAMAN_SSH_HOST:-localhost}
-      - SHAMAN_SSH_USER=${SHAMAN_SSH_USER:-user}
-      - SHAMAN_SSH_TIMEOUT=${SHAMAN_SSH_TIMEOUT:-30s}
-      - SHAMAN_MAX_SESSIONS=${SHAMAN_MAX_SESSIONS:-10}
+      - GEASS_SSH_HOST=${GEASS_SSH_HOST:-localhost}
+      - GEASS_SSH_USER=${GEASS_SSH_USER:-user}
+      - GEASS_SSH_TIMEOUT=${GEASS_SSH_TIMEOUT:-30s}
+      - GEASS_MAX_SESSIONS=${GEASS_MAX_SESSIONS:-10}
       
       # Security modes: full-trust, whitelist, sandbox
-      - SHAMAN_SECURITY_MODE=${SHAMAN_SECURITY_MODE:-whitelist}
+      - GEASS_SECURITY_MODE=${GEASS_SECURITY_MODE:-whitelist}
       
       # Rate limiting
-      - SHAMAN_RATE_LIMIT_REQUESTS=${SHAMAN_RATE_LIMIT_REQUESTS:-100}
-      - SHAMAN_RATE_LIMIT_WINDOW=${SHAMAN_RATE_LIMIT_WINDOW:-1m}
+      - GEASS_RATE_LIMIT_REQUESTS=${GEASS_RATE_LIMIT_REQUESTS:-100}
+      - GEASS_RATE_LIMIT_WINDOW=${GEASS_RATE_LIMIT_WINDOW:-1m}
       
       # Allowed/Blocked commands (comma-separated)
-      - SHAMAN_ALLOWED_COMMANDS=${SHAMAN_ALLOWED_COMMANDS}
-      - SHAMAN_BLOCKED_COMMANDS=${SHAMAN_BLOCKED_COMMANDS}
+      - GEASS_ALLOWED_COMMANDS=${GEASS_ALLOWED_COMMANDS}
+      - GEASS_BLOCKED_COMMANDS=${GEASS_BLOCKED_COMMANDS}
       
       # Go runtime
       - GOMAXPROCS=${GOMAXPROCS:-2}
@@ -49,9 +49,9 @@ services:
     # Mount host directories
     volumes:
       # SSH socket or key access
-      - ${SSH_KEY_PATH:-~/.shaman}:${SSH_KEY_PATH:/root/.shaman}:ro
+      - ${SSH_KEY_PATH:-~/.geass}:${SSH_KEY_PATH:/root/.geass}:ro
       # Logs
-      - shaman-logs:/app/logs
+      - geass-logs:/app/logs
     
     # Security options
     security_opt:
@@ -59,7 +59,7 @@ services:
     
     # Network
     networks:
-      - shaman-network
+      - geass-network
     
     # Health check
     healthcheck:
@@ -72,7 +72,7 @@ services:
   # Caddy reverse proxy (auto HTTPS) - optional
   caddy:
     image: caddy:2.7-alpine
-    container_name: shaman-caddy
+    container_name: geass-caddy
     restart: unless-stopped
     
     # Environment
@@ -95,7 +95,7 @@ services:
     
     # Network
     networks:
-      - shaman-network
+      - geass-network
     
     # Security
     cap_drop:
@@ -104,10 +104,10 @@ services:
       - NET_BIND_SERVICE
     
     depends_on:
-      - shaman
+      - geass
 
 networks:
-  shaman-network:
+  geass-network:
     driver: bridge
 
 volumes:
@@ -115,5 +115,5 @@ volumes:
     driver: local
   caddy-config:
     driver: local
-  shaman-logs:
+  geass-logs:
     driver: local

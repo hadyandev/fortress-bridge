@@ -1,4 +1,4 @@
-# 🚀 SHAMAN Future Features Wishlist
+# 🚀 GEASS Future Features Wishlist
 
 > Enhancing the Spirit Bridge
 
@@ -39,13 +39,13 @@
 - [ ] Graceful degradation modes
 
 ## 🎯 Developer Experience
-- [ ] CLI tool for bridge management (`shamanctl`)
+- [ ] CLI tool for bridge management (`geassctl`)
 - [ ] GitHub Actions integration
 - [ ] Webhook notifications (on command complete/fail)
 - [ ] Slack/Discord bot integration
 - [ ] Terraform provider
 
-## 🎌 SHAMAN-Specific Features
+## 🎌 GEASS-Specific Features
 - [ ] Spirit Journal — Human-readable execution logs
 - [ ] Oracle Mode — AI-assisted command suggestions
 - [ ] Realm Sync — Multi-gateway federation

@@ -1,4 +1,4 @@
-// shaman Bridge - HTTP API Gateway to Tailscale SSH
+// geass Bridge - HTTP API Gateway to Tailscale SSH
 // Main entry point
 package main
 
@@ -12,14 +12,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/hadyandev/shaman/pkg/api"
-	"github.com/hadyandev/shaman/pkg/config"
-	"github.com/hadyandev/shaman/pkg/ssh"
+	"github.com/hadyandev/geass/pkg/api"
+	"github.com/hadyandev/geass/pkg/config"
+	"github.com/hadyandev/geass/pkg/ssh"
 )
 
 const (
 	Version = "1.0.0"
-	AppName = "shaman"
+	AppName = "geass"
 )
 
 func main() {
@@ -78,7 +78,7 @@ func main() {
 	}()
 
 	slog.Info("server started", "port", cfg.Server.Port, "target", cfg.SSH.Host)
-	fmt.Printf("🚀 shaman Bridge v%s started on :%s\n", Version, cfg.Server.Port)
+	fmt.Printf("🚀 geass Bridge v%s started on :%s\n", Version, cfg.Server.Port)
 	fmt.Printf("🔗 Bridging to: tailscale ssh %s@%s\n", cfg.SSH.User, cfg.SSH.Host)
 
 	// Wait for interrupt signal

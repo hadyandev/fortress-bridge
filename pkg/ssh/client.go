@@ -45,7 +45,7 @@ func NewClient(cfg *Config) (*Client, error) {
 
 func (c *Client) testConnection() error {
 	ctx := &ExecContext{
-		Command: "echo 'shaman: connection test'",
+		Command: "echo 'geass: connection test'",
 		Timeout: 10 * time.Second,
 	}
 	_, err := c.Execute(ctx)
